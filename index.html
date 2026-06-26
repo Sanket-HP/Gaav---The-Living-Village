@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaav - The Living Village Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Indian aesthetic -->
+    <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .maratha-font {
+            font-family: 'Yatra One', cursive, sans-serif;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121214;
+        }
+        /* Hide scrollbars but keep functionality */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e24;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #eab308;
+            border-radius: 3px;
+        }
+        /* Custom neon-saffron glow */
+        .glow-saffron {
+            box-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+<header class="bg-gradient-to-r from-orange-600 via-amber-600 to-yellow-600 border-b border-amber-500 shadow-lg px-4 py-3 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+        <div class="flex items-center gap-3">
+            <div class="bg-white p-2 rounded-full shadow-md animate-bounce">
+                <span class="text-2xl">🌾</span>
+            </div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-white maratha-font tracking-wide drop-shadow-md">Gaav: The Living Village</h1>
+                <p class="text-xs text-amber-100 font-medium">Maharashtra Village Life Simulator &bull; v1.2</p>
+            </div>
+        </div>
+        
+        <!-- Live Calendar, Weather & Festival Display -->
+        <div class="flex flex-wrap items-center gap-2 md:gap-4 bg-black/40 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 text-sm">
+            <div class="flex items-center gap-1.5 text-amber-300">
+                <i class="fa-solid fa-clock animate-pulse"></i>
+                <span id="hud-time" class="font-bold font-mono text-base">06:00 AM</span>
+            </div>
+            <div class="h-4 w-[1px] bg-white/20 hidden sm:block"></div>
+            <div class="flex items-center gap-1.5 text-sky-300">
+                <span id="hud-weather-icon">☀️</span>
+                <span id="hud-weather" class="font-semibold">Sunny</span>
+            </div>
+            <div class="h-4 w-[1px] bg-white/20 hidden sm:block"></div>
+            <div class="bg-amber-500/20 text-yellow-300 border border-yellow-500/40 px-2 py-0.5 rounded text-xs font-bold animate-pulse">
+                🎪 Festival: <span id="hud-festival">None</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow max-w-7xl w-full mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Panel: Stats, Farm Control, Inventory -->
+    <div class="lg:col-span-4 flex flex-col gap-5">
+        
+        <!-- Player Stats Card -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-24 h-24 bg-orange-600/10 rounded-full blur-xl"></div>
+            <h2 class="text-lg font-bold text-orange-500 mb-3 flex items-center gap-2 border-b border-zinc-800 pb-2">
+                <i class="fa-solid fa-user-circle"></i> Player Profile
+            </h2>
+            
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="bg-zinc-950 p-2.5 rounded-xl border border-zinc-800/80">
+                    <p class="text-xs text-zinc-400">Cash Balance</p>
+                    <p class="text-lg font-black text-emerald-400 font-mono" id="hud-cash">₹50</p>
+                </div>
+                <div class="bg-zinc-950 p-2.5 rounded-xl border border-zinc-800/80">
+                    <p class="text-xs text-zinc-400">Reputation</p>
+                    <p class="text-lg font-black text-amber-400 font-mono" id="hud-rep">0 RP</p>
+                </div>
+            </div>
+
+            <!-- Energy Bar -->
+            <div class="mb-2">
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="text-zinc-400 font-medium">Energy Pool</span>
+                    <span class="font-bold text-red-400" id="hud-energy-text">100/100</span>
+                </div>
+                <div class="w-full bg-zinc-950 h-3 rounded-full overflow-hidden border border-zinc-800">
+                    <div id="hud-energy-bar" class="bg-gradient-to-r from-red-600 to-orange-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- Custom Controls notice -->
+            <p class="text-[11px] text-zinc-500 italic mt-2"><i class="fa-solid fa-circle-info"></i> Walk to locations to trigger farming, shops, festivals & quests!</p>
+        </div>
+
+        <!-- Inventory Panel -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-xl flex-grow flex flex-col">
+            <h2 class="text-lg font-bold text-amber-500 mb-3 flex items-center justify-between border-b border-zinc-800 pb-2">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-briefcase"></i> Jholi (Inventory)</span>
+                <span class="text-xs bg-zinc-950 px-2 py-0.5 rounded text-zinc-400 border border-zinc-800" id="inv-weight">0 / 30 slots</span>
+            </h2>
+            <div class="grid grid-cols-4 gap-2 overflow-y-auto max-h-[160px] md:max-h-none pr-1" id="inventory-grid">
+                <!-- Programmatically populated dynamic items -->
+            </div>
+            <div class="mt-4 pt-3 border-t border-zinc-800 flex justify-between gap-2">
+                <button onclick="useItem('tea')" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl transition text-xs shadow-md shadow-amber-950/40 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-coffee"></i> Drink Chai
+                </button>
+                <button onclick="triggerSleep()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3 rounded-xl transition text-xs shadow-md shadow-indigo-950/40 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-bed"></i> Sleep (Save/Rest)
+                </button>
+            </div>
+        </div>
+
+        <!-- Quest / Village Bulletin Card -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-xl">
+            <h2 class="text-lg font-bold text-orange-500 mb-2 flex items-center gap-2 border-b border-zinc-800 pb-2">
+                <i class="fa-solid fa-scroll"></i> Gram Panchayat Bulletin
+            </h2>
+            <div id="active-quests" class="space-y-3 max-h-[140px] overflow-y-auto">
+                <!-- Quests load dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Center Panel: 2D Canvas Engine -->
+    <div class="lg:col-span-8 flex flex-col gap-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 shadow-2xl relative flex flex-col">
+            
+            <!-- Canvas Header Details -->
+            <div class="flex justify-between items-center mb-2 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping"></span>
+                    <span class="text-xs text-zinc-400 font-semibold" id="game-location-indicator">Exploring: Village Square</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="toggleAudio()" class="p-1 px-2.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-400 flex items-center gap-1.5">
+                        <i id="audio-icon" class="fa-solid fa-volume-mute"></i> Audio
+                    </button>
+                    <button onclick="openMiniMapModal()" class="p-1 px-2.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs text-amber-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-map-marked-alt"></i> Village Map
+                    </button>
+                </div>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="relative bg-zinc-950 rounded-xl overflow-hidden aspect-[4/3] w-full border border-zinc-800/80">
+                <canvas id="villageCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                
+                <!-- Action / Dialogue overlay popup (In-Game Visual Dialogues) -->
+                <div id="dialogue-box" class="absolute bottom-4 left-4 right-4 bg-black/90 border-2 border-amber-500 rounded-xl p-3.5 shadow-2xl transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none z-20">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center font-bold text-white shadow-md text-lg" id="dialogue-avatar">🤠</div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-amber-400 text-sm" id="dialogue-speaker">Villager Name</h4>
+                            <p class="text-xs text-zinc-100 mt-1 leading-relaxed" id="dialogue-text">Dialogue text content goes here.</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 mt-3" id="dialogue-actions">
+                        <!-- Action buttons injected programmatically -->
+                    </div>
+                </div>
+
+                <!-- Touch Controls Overlay for Mobile Devices -->
+                <div class="absolute bottom-4 right-4 flex flex-col items-center gap-1 sm:hidden z-10 pointer-events-auto opacity-70 hover:opacity-100 transition">
+                    <button id="touch-up" class="w-12 h-12 bg-zinc-800/80 text-white rounded-full border border-zinc-700 font-bold active:bg-orange-600 flex items-center justify-center"><i class="fa-solid fa-arrow-up"></i></button>
+                    <div class="flex gap-4">
+                        <button id="touch-left" class="w-12 h-12 bg-zinc-800/80 text-white rounded-full border border-zinc-700 font-bold active:bg-orange-600 flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+                        <button id="touch-down" class="w-12 h-12 bg-zinc-800/80 text-white rounded-full border border-zinc-700 font-bold active:bg-orange-600 flex items-center justify-center"><i class="fa-solid fa-arrow-down"></i></button>
+                        <button id="touch-right" class="w-12 h-12 bg-zinc-800/80 text-white rounded-full border border-zinc-700 font-bold active:bg-orange-600 flex items-center justify-center"><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In-game Action Prompt Helper -->
+            <div class="mt-3 bg-zinc-950/80 p-2 rounded-lg border border-zinc-800 flex justify-between items-center text-xs">
+                <span class="text-zinc-400"><i class="fa-solid fa-gamepad text-orange-500"></i> Controls: <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded border border-zinc-700 font-mono text-zinc-300">WASD</kbd> or <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded border border-zinc-700 font-mono text-zinc-300">Arrows</kbd> to move. Tap/Click to interact with glowing spots.</span>
+                <span class="font-bold text-amber-500 animate-pulse"><i class="fa-solid fa-sparkles"></i> Step near crops/NPCs</span>
+            </div>
+        </div>
+
+        <!-- Farming Control Hub & Activity Log -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Farm Status Interface -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-emerald-500 mb-2 flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-seedling animate-bounce"></i> My Soil Patches</span>
+                        <span class="text-[10px] bg-zinc-950 px-2 py-0.5 rounded text-zinc-400 border border-zinc-800">Visit South-West plot to plant!</span>
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2" id="farm-grid-slots">
+                        <!-- Ploughed/seeded tiles loaded programmatically -->
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-zinc-800 flex justify-between items-center text-xs text-zinc-400">
+                    <span>Well Water Level: <strong class="text-sky-400">100%</strong></span>
+                    <button onclick="fillWaterBucket()" class="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 rounded text-xs text-zinc-200 border border-zinc-700 flex items-center gap-1">
+                        <i class="fa-solid fa-bucket"></i> Fill Well
+                    </button>
+                </div>
+            </div>
+
+            <!-- Activity / News Feed Log -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-xl flex flex-col">
+                <h3 class="text-base font-bold text-sky-500 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-newspaper"></i> Gaav Khabar (Activity Feed)
+                </h3>
+                <div id="activity-log" class="flex-grow space-y-1.5 overflow-y-auto max-h-[140px] text-xs font-mono pr-1 text-zinc-300">
+                    <div>📰 You arrived in the village! Talk to Sarpanch Babasaheb at the Panchayat.</div>
+                    <div>🌾 Go to your South-West Farm to plant seeds.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Market Modal -->
+<div id="market-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-zinc-900 border-2 border-amber-500 rounded-2xl max-w-lg w-full p-5 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-3 mb-4">
+            <h3 class="text-xl font-bold text-amber-500 flex items-center gap-2 maratha-font">
+                <i class="fa-solid fa-store"></i> Gaav Bazahar (Village Market)
+            </h3>
+            <button onclick="closeModal('market-modal')" class="text-zinc-400 hover:text-white text-lg"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="space-y-4">
+            <!-- Buying Crop Seeds -->
+            <div>
+                <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Buy Crop Seeds</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button onclick="buySeed('sugarcane_seed', 20)" class="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-2 rounded-xl text-left transition flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-emerald-400">Sugarcane</p>
+                            <p class="text-[10px] text-zinc-500">Seed cost: ₹20</p>
+                        </div>
+                        <span class="text-sm bg-zinc-900 px-1.5 py-0.5 rounded text-zinc-300 font-mono">Buy</span>
+                    </button>
+                    <button onclick="buySeed('wheat_seed', 10)" class="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-2 rounded-xl text-left transition flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-amber-500">Wheat</p>
+                            <p class="text-[10px] text-zinc-500">Seed cost: ₹10</p>
+                        </div>
+                        <span class="text-sm bg-zinc-900 px-1.5 py-0.5 rounded text-zinc-300 font-mono">Buy</span>
+                    </button>
+                    <button onclick="buySeed('onion_seed', 5)" class="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-2 rounded-xl text-left transition flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-rose-400">Onion</p>
+                            <p class="text-[10px] text-zinc-500">Seed cost: ₹5</p>
+                        </div>
+                        <span class="text-sm bg-zinc-900 px-1.5 py-0.5 rounded text-zinc-300 font-mono">Buy</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selling Harvested Crops -->
+            <div>
+                <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Sell Harvested Goods & Fish</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="market-sell-grid">
+                    <!-- Automatically populated -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tea Stall Modal -->
+<div id="teastall-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-zinc-900 border-2 border-orange-500 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-3 mb-4">
+            <h3 class="text-lg font-bold text-orange-400 flex items-center gap-2 maratha-font">
+                ☕ Bandu's Cutting Chai
+            </h3>
+            <button onclick="closeModal('teastall-modal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <p class="text-xs text-zinc-300 mb-4">"Namaskar! Have some warm tea or snacks to restore your energy pool immediately!"</p>
+        <div class="space-y-2.5">
+            <button onclick="buySnack('tea', 5, 25)" class="w-full bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-3 rounded-xl flex justify-between items-center transition">
+                <div class="text-left">
+                    <p class="text-sm font-bold text-yellow-500">Cutting Chai ☕</p>
+                    <p class="text-xs text-zinc-500">+25 Energy</p>
+                </div>
+                <span class="font-bold text-emerald-400 font-mono">₹5</span>
+            </button>
+            <button onclick="buySnack('vada_pav', 12, 50)" class="w-full bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-3 rounded-xl flex justify-between items-center transition">
+                <div class="text-left">
+                    <p class="text-sm font-bold text-orange-500">Hot Vada Pav 🍔</p>
+                    <p class="text-xs text-zinc-500">+50 Energy</p>
+                </div>
+                <span class="font-bold text-emerald-400 font-mono">₹12</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- School Quiz Modal -->
+<div id="school-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-zinc-900 border-2 border-blue-500 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-3 mb-4">
+            <h3 class="text-lg font-bold text-blue-400 flex items-center gap-2 maratha-font">
+                🏫 Shaila Bai's Culture Class
+            </h3>
+            <button onclick="closeModal('school-modal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div id="quiz-intro-box">
+            <p class="text-xs text-zinc-300 mb-4 leading-relaxed">"Welcome student! Let's test your knowledge of Maharashtra's rich history, farming, and geographic culture. Correct answers yield reputation and pocket money!"</p>
+            <button onclick="startCultureQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition text-sm">
+                Start Trivia Challenge (10 Energy)
+            </button>
+        </div>
+        <div id="quiz-question-box" class="hidden space-y-4">
+            <p id="quiz-question" class="text-sm font-semibold text-zinc-100 bg-zinc-950 p-3 rounded-xl border border-zinc-800"></p>
+            <div id="quiz-options" class="grid grid-cols-1 gap-2">
+                <!-- Buttons injected dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MINI-GAME 1: Bullock Cart Racing -->
+<div id="racing-game-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-zinc-900 border-2 border-amber-500 rounded-2xl max-w-lg w-full p-4 shadow-2xl flex flex-col">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-2 mb-3">
+            <h3 class="text-base font-bold text-amber-500 flex items-center gap-2 maratha-font">
+                🐂 Bailgada Sharyat (Bullock Cart Race)
+            </h3>
+            <button onclick="closeRacingGame()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-2">Avoid obstacles using <kbd class="px-1 py-0.5 bg-zinc-800 text-zinc-300 border border-zinc-700 rounded">A/D</kbd> or <kbd class="px-1 py-0.5 bg-zinc-800 text-zinc-300 border border-zinc-700 rounded">Left/Right Arrow</kbd>! Gather Hay bales and coins!</p>
+        
+        <div class="relative bg-zinc-950 rounded-xl overflow-hidden aspect-[1/1] w-full border border-zinc-800 max-h-[350px]">
+            <canvas id="racingCanvas" class="w-full h-full block"></canvas>
+            <div id="racing-start-screen" class="absolute inset-0 bg-black/80 flex flex-col justify-center items-center p-4">
+                <span class="text-4xl mb-2">🐂🏁</span>
+                <p class="text-sm font-bold text-white mb-2 text-center">Ready for the Dirt Track Challenge?</p>
+                <p class="text-xs text-zinc-400 text-center mb-4">Cost: 15 Energy. Goal: Cover 500 meters to win ₹50 prize & 15 Reputation!</p>
+                <button onclick="startRacingGame()" class="bg-yellow-500 hover:bg-yellow-600 text-zinc-950 font-extrabold px-6 py-2.5 rounded-xl transition text-xs uppercase tracking-wider">Start Race</button>
+            </div>
+            <!-- Score Indicator during racing -->
+            <div class="absolute top-2 left-2 bg-black/80 px-2 py-1 rounded text-xs font-mono border border-zinc-800 text-yellow-400 hidden" id="racing-score-hud">
+                Distance: <span id="race-dist">0</span>m | Coins: <span id="race-coins">0</span>
+            </div>
+        </div>
+
+        <!-- Custom Touch Controllers for Mobile Race -->
+        <div class="flex justify-between gap-4 mt-3">
+            <button id="race-btn-left" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded-xl border border-zinc-700 text-xs active:bg-orange-500 select-none"><i class="fa-solid fa-arrow-left"></i> Turn Left</button>
+            <button id="race-btn-right" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded-xl border border-zinc-700 text-xs active:bg-orange-500 select-none">Turn Right <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- MINI-GAME 2: Sugarcane Cutting Indicator Game -->
+<div id="cutting-game-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-zinc-900 border-2 border-emerald-500 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-2.5 mb-3">
+            <h3 class="text-base font-bold text-emerald-500 flex items-center gap-1.5 maratha-font">
+                🌾 Sugarcane Harvesting
+            </h3>
+            <button onclick="closeModal('cutting-game-modal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-4">Timing Challenge! Tap the spacebar or action button when the fast moving needle matches the <span class="text-emerald-400 font-bold">Green Target Zone</span> to swing your sickle!</p>
+        
+        <div class="bg-zinc-950 p-4 rounded-xl border border-zinc-800 mb-4 relative">
+            <div class="flex justify-between text-xs mb-1 font-mono text-zinc-400">
+                <span>Cuts Left: <strong id="cuts-remaining" class="text-emerald-400">10</strong></span>
+                <span>Success: <strong id="cuts-successful" class="text-yellow-400">0</strong></span>
+            </div>
+            <!-- Slider Bar -->
+            <div class="w-full bg-zinc-900 h-8 rounded-lg relative overflow-hidden border border-zinc-700">
+                <!-- Target Zone -->
+                <div class="absolute bg-emerald-500/80 h-full w-[20%] left-[40%]" id="cutting-target-zone"></div>
+                <!-- Needle -->
+                <div class="absolute bg-white h-full w-1.5 left-[10%] shadow shadow-white" id="cutting-needle"></div>
+            </div>
+            <!-- Animation feedback text -->
+            <p id="cutting-feedback" class="text-center font-bold text-xs mt-3 h-4 text-zinc-500">Press Swing Sickle below!</p>
+        </div>
+
+        <button id="btn-swing-sickle" onclick="handleSickleSwing()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-3 rounded-xl transition text-sm">
+            🌾 Swing Sickle (Spacebar)
+        </button>
+    </div>
+</div>
+
+<!-- MINI-GAME 3: Fishing Dynamic Tension Bar -->
+<div id="fishing-game-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-zinc-900 border-2 border-sky-500 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-2.5 mb-3">
+            <h3 class="text-base font-bold text-sky-400 flex items-center gap-1.5 maratha-font">
+                🎣 Dynamic River Fishing
+            </h3>
+            <button onclick="closeModal('fishing-game-modal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-4">Click and hold the **Reel Tension** button to keep the floating fish inside the <span class="text-sky-400 font-bold">Tension Goal Tracker</span>!</p>
+        
+        <div class="bg-zinc-950 p-4 rounded-xl border border-zinc-800 mb-4 flex flex-col items-center">
+            <!-- Dynamic Progress Meter -->
+            <div class="w-24 h-48 bg-zinc-900 rounded-lg relative overflow-hidden border border-zinc-700">
+                <!-- Target Tracker Zone -->
+                <div id="fishing-target-slider" class="absolute w-full bg-sky-500/40 border-y border-sky-400 h-16 bottom-[40%] transition-all duration-75"></div>
+                <!-- Interactive Fish Indicator -->
+                <div id="fishing-fish-indicator" class="absolute left-1/2 -translate-x-1/2 text-2xl bottom-[50%] transition-all duration-100">🐟</div>
+            </div>
+            <div class="w-full mt-3">
+                <div class="flex justify-between text-xs font-mono text-zinc-400">
+                    <span>Reel progress:</span>
+                    <span id="fish-progress-text">0%</span>
+                </div>
+                <div class="w-full bg-zinc-900 h-2 rounded-full overflow-hidden mt-1 border border-zinc-800">
+                    <div id="fish-progress-bar" class="h-full bg-emerald-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <button id="btn-reel-tension" class="w-full bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-black py-3 rounded-xl transition text-sm select-none" onmousedown="holdReel(true)" onmouseup="holdReel(false)" ontouchstart="holdReel(true)" ontouchend="holdReel(false)">
+            🎣 Hold Reel / Apply Tension
+        </button>
+    </div>
+</div>
+
+<!-- Mini Map Modal -->
+<div id="minimap-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-zinc-900 border-2 border-amber-500 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-2.5 mb-3">
+            <h3 class="text-base font-bold text-amber-500 maratha-font">🗺 Village Layout & Coordinates</h3>
+            <button onclick="closeModal('minimap-modal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="space-y-3 text-xs text-zinc-300">
+            <p>Here is where you can find everything in our fictional village of **Sajjangad**:</p>
+            <ul class="space-y-1.5 list-disc list-inside">
+                <li><strong class="text-sky-400">North-West:</strong> Fishing docks at the peaceful Krishna River.</li>
+                <li><strong class="text-orange-400">North-East:</strong> Ganesh Temple (gather here at 7:00 PM for Aarti).</li>
+                <li><strong class="text-yellow-400">Center:</strong> Tea Stall & Panchayat Office (Bulletin and shopkeepers).</li>
+                <li><strong class="text-indigo-400">East:</strong> School (Culture Quizzes with Teacher Shaila).</li>
+                <li><strong class="text-emerald-400">South-West:</strong> Your Soil Farm Plot (for sowing seeds & watering).</li>
+                <li><strong class="text-rose-400">South-East:</strong> Wild Sugarcane Fields (work here to earn quick cash).</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Dialog Alert Box -->
+<div id="toast-notification" class="fixed bottom-6 right-6 bg-zinc-900 border border-amber-500 rounded-xl p-3 shadow-2xl z-50 transform translate-x-80 opacity-0 transition-all duration-300 pointer-events-none max-w-xs">
+    <div class="flex items-center gap-2.5">
+        <span class="text-xl" id="toast-icon">✨</span>
+        <p class="text-xs text-zinc-100 font-medium" id="toast-message">Notification message here</p>
+    </div>
+</div>
+
+<!-- FOOTER AND MARATHA MOTIF -->
+<footer class="bg-zinc-950 border-t border-zinc-800/80 px-4 py-4 text-center text-xs text-zinc-500 mt-6">
+    <p class="mb-1">Design inspired by traditional villages of Satara & Pune district, Maharashtra.</p>
+    <p>&copy; 2026 Gaav Simulator. Created with ❤️ for high fidelity mobile and desktop browser gaming.</p>
+</footer>
+
+<script>
+// --- AUDIO SYNTH ENGINE (Web Audio API) ---
+let audioCtx = null;
+let audioEnabled = false;
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function playBeep(freq, type, duration) {
+    if (!audioEnabled) return;
+    initAudio();
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    osc.type = type || 'sine';
+    osc.frequency.value = freq || 440;
+    
+    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
+
+function playTempleBell() {
+    // Elegant complex tone for brass bells
+    playBeep(523.25, 'triangle', 1.0); // C5
+    setTimeout(() => playBeep(659.25, 'sine', 0.8), 100); // E5
+    setTimeout(() => playBeep(783.99, 'sine', 1.2), 200); // G5
+}
+
+function playRewardTone() {
+    playBeep(587.33, 'sine', 0.1);
+    setTimeout(() => playBeep(880, 'sine', 0.25), 80);
+}
+
+function playClick() {
+    playBeep(200, 'triangle', 0.05);
+}
+
+function toggleAudio() {
+    audioEnabled = !audioEnabled;
+    const btn = document.getElementById('audio-icon');
+    if (audioEnabled) {
+        btn.className = "fa-solid fa-volume-up text-amber-500 animate-pulse";
+        initAudio();
+        showToast("🔊 Synthesized Audio Activated!");
+    } else {
+        btn.className = "fa-solid fa-volume-mute text-zinc-500";
+        showToast("🔇 Audio muted.");
+    }
+}
+
+// --- CORE GAME STATE ---
+const gameState = {
+    cash: 50,
+    reputation: 0,
+    energy: 100,
+    time: { hour: 6, minute: 0, day: 1, season: 'Summer', weather: 'Sunny', festival: 'None' },
+    inventory: {
+        'sugarcane_seed': 2,
+        'wheat_seed': 1,
+        'onion_seed': 3,
+        'tea': 0,
+        'vada_pav': 0,
+        'sugarcane': 0,
+        'wheat': 0,
+        'onion': 0,
+        'fish': 0
+    },
+    inventorySlotsUsed: 6,
+    inventoryMax: 30,
+    farmTiles: [
+        { id: 0, status: 'ploughed', seed: null, growth: 0, watered: false },
+        { id: 1, status: 'ploughed', seed: null, growth: 0, watered: false },
+        { id: 2, status: 'unploughed', seed: null, growth: 0, watered: false },
+        { id: 3, status: 'unploughed', seed: null, growth: 0, watered: false },
+        { id: 4, status: 'unploughed', seed: null, growth: 0, watered: false },
+        { id: 5, status: 'unploughed', seed: null, growth: 0, watered: false }
+    ],
+    activeQuests: [
+        { id: 'sarpanch_welcome', title: 'Visit Panchayat', description: 'Speak with Sarpanch Babasaheb at the village center.', reward: 100, repReward: 10, complete: false },
+        { id: 'harvest_wheat', title: 'Tukaram\'s Harvest', description: 'Grow & deliver 2 bundles of Wheat.', progress: 0, target: 2, reward: 80, repReward: 15, complete: false }
+    ],
+    player: {
+        x: 600,
+        y: 600,
+        speed: 4,
+        size: 14,
+        color: '#f97316', // Saffron hero
+        targetX: 600,
+        targetY: 600
+    },
+    // Fictional NPCs inspired by authentic Maratha profiles
+    npcs: [
+        { id: 'sarpanch', name: 'Sarpanch Babasaheb', role: 'Village Elder', avatar: '🧔🏽', x: 620, y: 550, targetX: 620, targetY: 550, dialogue: "Ram Ram bhau! Welcome to our village. Help our community grow and you shall receive high rewards." },
+        { id: 'farmer', name: 'Tukaram Kaka', role: 'Farming Guru', avatar: '👨🏽‍🌾', x: 250, y: 900, targetX: 250, targetY: 900, dialogue: "Crops need attention, water and respect. Plant seeds at your farm plot (South-West)!" },
+        { id: 'teacher', name: 'Shaila Bai', role: 'School Teacher', avatar: '👩🏽‍🏫', x: 950, y: 550, targetX: 950, targetY: 550, dialogue: "Knowledge is power! Come sit for a general culture quiz in my class." },
+        { id: 'bandu', name: 'Bandu Chaiwala', role: 'Tea Stall Owner', avatar: '👳🏽', x: 550, y: 480, targetX: 550, targetY: 480, dialogue: "A fresh ginger cutting chai keeps you energized throughout the farming noon!" }
+    ],
+    // Zones coordinates
+    zones: [
+        { name: 'Ganesh Temple', x: 1000, y: 150, radius: 90 },
+        { name: 'Krishna River Fishing', x: 200, y: 150, radius: 100 },
+        { name: 'Panchayat & Market Square', x: 600, y: 550, radius: 110 },
+        { name: 'Sajjangad Primary School', x: 950, y: 550, radius: 80 },
+        { name: 'My Soil Farm Plot', x: 200, y: 850, radius: 120 },
+        { name: 'Sugarcane Crop Fields', x: 1000, y: 850, radius: 120 }
+    ],
+    currentZoneName: "Village Square"
+};
+
+// --- DIALOGUES / ACTION MENUS MAP ---
+const dialogMap = {
+    'sarpanch': {
+        text: "Ram Ram bhau! I am Babasaheb. The village is suffering from labor shortages. If you manage your farm and help our neighbors, you'll earn respectable rewards.",
+        actions: [
+            { label: "Check Bulletin", callback: "openQuestBoard()" },
+            { label: "Goodbye", callback: "closeDialogue()" }
+        ]
+    },
+    'farmer': {
+        text: "Jai Jawan, Jai Kisan! Tukaram here. Need seeds or want to sell your crop produce? Try our local Village Market.",
+        actions: [
+            { label: "Trade Produce (Market)", callback: "openMarket()" },
+            { label: "Goodbye", callback: "closeDialogue()" }
+        ]
+    },
+    'teacher': {
+        text: "Hello! Our village children love to learn about Maharashtra. Care to take a quiz with us? I'll reward you if you answer right!",
+        actions: [
+            { label: "Take Trivia Quiz", callback: "openSchoolQuiz()" },
+            { label: "Goodbye", callback: "closeDialogue()" }
+        ]
+    },
+    'bandu': {
+        text: "Garama-garam tea ready! Come, restore your stamina here. I use special farm ginger.",
+        actions: [
+            { label: "View Stall Menu", callback: "openTeaStall()" },
+            { label: "Goodbye", callback: "closeDialogue()" }
+        ]
+    }
+};
+
+// --- RANGOLI / TRADITIONAL COLORS PALETTE ---
+const palette = {
+    dirt: '#8C6239',
+    grass: '#1E3F20',
+    river: '#1E40AF',
+    temple: '#EA580C',
+    brick: '#9A3412',
+    schoolBlue: '#2563EB',
+    wellStone: '#52525B',
+    pathway: '#92400E',
+    foliage: '#064E3B'
+};
+
+// --- CANVAS BOILERPLATE SETUP ---
+const canvas = document.getElementById('villageCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+    // Aspect ratio bound resizing
+    canvas.width = 800;
+    canvas.height = 600;
+}
+resizeCanvas();
+
+// Keyboard Event Listeners
+const keys = {};
+window.addEventListener('keydown', e => {
+    keys[e.key.toLowerCase()] = true;
+    
+    // Prevent default scroll behavior for arrow keys & spacebar
+    if(["space", "arrowup", "arrowdown", "arrowleft", "arrowright"].indexOf(e.code.toLowerCase()) > -1) {
+        e.preventDefault();
+    }
+    
+    // Global hotkey actions
+    if (e.key === ' ' && activeMiniGame === 'cutting') {
+        handleSickleSwing();
+    }
+});
+window.addEventListener('keyup', e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+// Canvas coordinate click target tracking
+canvas.addEventListener('mousedown', e => {
+    const rect = canvas.getBoundingClientRect();
+    const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    
+    // Move to clicked position (pathfind visual support)
+    gameState.player.targetX = clickX;
+    gameState.player.targetY = clickY;
+});
+
+// Mobile virtual D-Pad logic
+const touchMap = {
+    'touch-up': { dx: 0, dy: -6 },
+    'touch-down': { dx: 0, dy: 6 },
+    'touch-left': { dx: -6, dy: 0 },
+    'touch-right': { dx: 6, dy: 0 }
+};
+
+Object.keys(touchMap).forEach(btnId => {
+    const btn = document.getElementById(btnId);
+    let interval = null;
+    
+    const startMoving = () => {
+        playClick();
+        interval = setInterval(() => {
+            gameState.player.x = Math.max(20, Math.min(canvas.width - 20, gameState.player.x + touchMap[btnId].dx));
+            gameState.player.y = Math.max(20, Math.min(canvas.height - 20, gameState.player.y + touchMap[btnId].dy));
+            gameState.player.targetX = gameState.player.x;
+            gameState.player.targetY = gameState.player.y;
+        }, 30);
+    };
+    
+    const stopMoving = () => {
+        clearInterval(interval);
+    };
+    
+    btn.addEventListener('mousedown', startMoving);
+    btn.addEventListener('mouseup', stopMoving);
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); startMoving(); });
+    btn.addEventListener('touchend', stopMoving);
+});
+
+// --- TIME ENGINE (1 game min = 1 real sec) ---
+function updateGameTime() {
+    gameState.time.minute += 1;
+    if (gameState.time.minute >= 60) {
+        gameState.time.minute = 0;
+        gameState.time.hour += 1;
+        
+        // Dynamic NPC Routine Trigger
+        updateNpcPositions();
+        
+        // Hour chime / notification
+        if (gameState.time.hour === 19) {
+            playTempleBell();
+            addLog("🔔 Evening Temple Aarti started! Villagers are walking to the temple.");
+            gameState.time.festival = "Aarti Celebration";
+        } else if (gameState.time.hour === 5) {
+            addLog("🌅 Sunrise in Sajjangad village. Rise and shine!");
+            gameState.time.festival = "None";
+        }
+    }
+    
+    if (gameState.time.hour >= 24) {
+        gameState.time.hour = 0;
+        gameState.time.day += 1;
+        
+        // Random weather selector daily
+        const weatherOptions = ['Sunny', 'Rainy', 'Foggy', 'Summer Wind'];
+        gameState.time.weather = weatherOptions[Math.floor(Math.random() * weatherOptions.length)];
+        
+        // Apply random village festival occasionally
+        const festivals = ['None', 'Ganesh Chaturthi', 'Gudi Padwa', 'Makar Sankranti'];
+        gameState.time.festival = Math.random() > 0.6 ? festivals[Math.floor(Math.random() * festivals.length)] : 'None';
+        
+        addLog(`📅 Day ${gameState.time.day} starts. Weather: ${gameState.time.weather}. Festival: ${gameState.time.festival}`);
+    }
+    
+    // Update Farm Growth ticking
+    updateCropsGrowth();
+    
+    // Update DOM hud elements
+    const ampm = gameState.time.hour >= 12 ? 'PM' : 'AM';
+    const displayHour = gameState.time.hour % 12 || 12;
+    const formattedTime = `${String(displayHour).padStart(2, '0')}:${String(gameState.time.minute).padStart(2, '0')} ${ampm}`;
+    
+    document.getElementById('hud-time').innerText = formattedTime;
+    document.getElementById('hud-weather').innerText = gameState.time.weather;
+    document.getElementById('hud-festival').innerText = gameState.time.festival;
+}
+setInterval(updateGameTime, 1000);
+
+function drawMap() {
+    // Draw background grass base
+    ctx.fillStyle = palette.grass;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw dirt pathways connecting areas
+    ctx.fillStyle = palette.pathway;
+    // Central Square Pathway horizontal & vertical
+    ctx.fillRect(50, 480, canvas.width - 100, 40);
+    ctx.fillRect(500, 100, 40, 450);
+    
+    // River & Fishing Docks Rendering (North West)
+    ctx.fillStyle = palette.river;
+    ctx.fillRect(0, 0, 300, 150);
+    // Draw waves
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+    for (let i = 0; i < 300; i += 30) {
+        const offset = Math.sin(Date.now() * 0.005 + i) * 5;
+        ctx.fillRect(i, 80 + offset, 20, 2);
+    }
+    // Wooden Fishing Dock platform
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(120, 110, 80, 40);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(120, 110, 8, 40);
+    ctx.fillRect(192, 110, 8, 40);
+    
+    // Ganesh Temple (North East)
+    ctx.fillStyle = palette.temple;
+    ctx.fillRect(680, 50, 100, 100);
+    // Temple Dome
+    ctx.beginPath();
+    ctx.arc(730, 50, 45, Math.PI, 0);
+    ctx.fillStyle = '#f97316';
+    ctx.fill();
+    // Temple Marigold Flag waving
+    ctx.fillStyle = '#ea580c';
+    ctx.beginPath();
+    ctx.moveTo(730, 15);
+    ctx.lineTo(760, 22 + Math.sin(Date.now()*0.01)*3);
+    ctx.lineTo(730, 30);
+    ctx.fill();
+    
+    // Village School (East)
+    ctx.fillStyle = palette.schoolBlue;
+    ctx.fillRect(660, 420, 120, 80);
+    // School Roof
+    ctx.fillStyle = '#1e3a8a';
+    ctx.beginPath();
+    ctx.moveTo(650, 420);
+    ctx.lineTo(720, 380);
+    ctx.lineTo(790, 420);
+    ctx.fill();
+    
+    // Tea Stall (Center)
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(450, 400, 70, 50);
+    ctx.fillStyle = '#78350f';
+    ctx.strokeRect(450, 400, 70, 50);
+    
+    // Panchayat Office (South Center)
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(550, 520, 100, 60);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(580, 550, 40, 30); // Main Door
+    
+    // Player South-West Farm Plot Soil rendering
+    ctx.fillStyle = palette.dirt;
+    ctx.fillRect(80, 420, 160, 120);
+    // Farm Borders
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(80, 420, 160, 120);
+    
+    // Plot divisions
+    ctx.strokeStyle = '#311005';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(80 + i * (160 / 3), 420);
+        ctx.lineTo(80 + i * (160 / 3), 540);
+        ctx.stroke();
+    }
+    // Water Well near farm
+    ctx.beginPath();
+    ctx.arc(60, 410, 20, 0, Math.PI * 2);
+    ctx.fillStyle = palette.wellStone;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(60, 410, 15, 0, Math.PI * 2);
+    ctx.fillStyle = '#0284c7'; // Water inside well
+    ctx.fill();
+    
+    // Harvestable Sugarcane Field (South-East)
+    ctx.fillStyle = palette.foliage;
+    ctx.fillRect(680, 510, 110, 80);
+    // Drawing green leaf tops programmatically
+    ctx.fillStyle = '#22c55e';
+    for (let x = 690; x < 780; x += 15) {
+        for (let y = 520; y < 580; y += 15) {
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+}
+
+function updateCropsGrowth() {
+    gameState.farmTiles.forEach(tile => {
+        if (tile.status === 'seeded' && tile.watered) {
+            tile.growth += 3; // Growing factor per tick
+            if (tile.growth >= 100) {
+                tile.status = 'mature';
+            }
+        }
+    });
+}
+
+function renderCrops() {
+    const startX = 80;
+    const startY = 420;
+    const cellWidth = 160 / 3;
+    const cellHeight = 120 / 2;
+    
+    gameState.farmTiles.forEach((tile, index) => {
+        const col = index % 3;
+        const row = Math.floor(index / 3);
+        const tileX = startX + col * cellWidth + cellWidth / 2;
+        const tileY = startY + row * cellHeight + cellHeight / 2;
+        
+        if (tile.status === 'ploughed') {
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(tileX - 10, tileY - 10, 20, 20);
+        } else if (tile.status === 'seeded') {
+            // Tiny sprout indicator
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(tileX - 5, tileY - 5, 10, 10);
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(tileX - 2, tileY - (5 + (tile.growth/20)), 4, 6);
+        } else if (tile.status === 'mature') {
+            // Tall vibrant plant with gold highlight
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(tileX - 4, tileY - 20, 8, 24);
+            ctx.fillStyle = '#eab308';
+            ctx.beginPath();
+            ctx.arc(tileX, tileY - 22, 6, 0, Math.PI*2);
+            ctx.fill();
+        }
+        
+        // Watered highlight drops
+        if (tile.watered) {
+            ctx.fillStyle = '#0ea5e9';
+            ctx.beginPath();
+            ctx.arc(tileX + 12, tileY + 12, 3, 0, Math.PI*2);
+            ctx.fill();
+        }
+    });
+}
+
+function handleSoilClick(index) {
+    const tile = gameState.farmTiles[index];
+    if (tile.status === 'unploughed') {
+        if (gameState.energy >= 10) {
+            gameState.energy -= 10;
+            tile.status = 'ploughed';
+            playBeep(250, 'triangle', 0.15);
+            addLog(`🚜 Ploughed soil patch ${index + 1}!`);
+        } else {
+            showToast("⚠️ Out of energy! Drink tea to recover.");
+        }
+    } else if (tile.status === 'ploughed') {
+        // Prompt selection of seeds in inventory
+        const seeds = Object.keys(gameState.inventory).filter(item => item.includes('seed') && gameState.inventory[item] > 0);
+        if (seeds.length === 0) {
+            showToast("🎒 You don't have any seeds! Buy them from Market.");
+            return;
+        }
+        // Use first available seed automatically for simple streamlined game UX
+        const chosenSeed = seeds[0];
+        gameState.inventory[chosenSeed]--;
+        tile.status = 'seeded';
+        tile.seed = chosenSeed.replace('_seed', '');
+        tile.growth = 0;
+        tile.watered = false;
+        playBeep(320, 'sine', 0.1);
+        addLog(`🌱 Planted ${tile.seed} on soil patch ${index + 1}. Now water it!`);
+    } else if (tile.status === 'seeded' && !tile.watered) {
+        if (gameState.energy >= 5) {
+            gameState.energy -= 5;
+            tile.watered = true;
+            playBeep(450, 'sine', 0.2);
+            addLog(`💦 Watered your ${tile.seed} plant!`);
+        } else {
+            showToast("⚠️ Out of energy!");
+        }
+    } else if (tile.status === 'mature') {
+        // Harvest crop!
+        const cropResult = tile.seed;
+        gameState.inventory[cropResult]++;
+        tile.status = 'unploughed';
+        tile.seed = null;
+        tile.growth = 0;
+        tile.watered = false;
+        playRewardTone();
+        addLog(`🌾 Harvested fresh ${cropResult}! Sell it at the Village Market.`);
+        
+        // Check active harvest quest
+        const q = gameState.activeQuests.find(quest => quest.id === 'harvest_wheat' && !quest.complete);
+        if (q && cropResult === 'wheat') {
+            q.progress++;
+            if (q.progress >= q.target) {
+                completeQuest('harvest_wheat');
+            }
+        }
+    }
+    updateUIElements();
+}
+
+function updateNpcPositions() {
+    const hr = gameState.time.hour;
+    
+    // Change targets dynamically based on realistic schedules
+    gameState.npcs.forEach(npc => {
+        if (hr >= 21 || hr < 5) {
+            // Sleep (House position or offscreen coordinates)
+            npc.targetX = -100;
+            npc.targetY = -100;
+        } else if (hr >= 19 && hr < 21) {
+            // Gathering at temple
+            npc.targetX = 720 + Math.random()*40;
+            npc.targetY = 110 + Math.random()*30;
+        } else if (hr >= 12 && hr < 14) {
+            // Lunch at tea stall
+            npc.targetX = 460 + Math.random()*30;
+            npc.targetY = 430 + Math.random()*20;
+        } else {
+            // Normal working coordinates
+            if (npc.id === 'sarpanch') { npc.targetX = 610; npc.targetY = 530; }
+            if (npc.id === 'farmer') { npc.targetX = 220; npc.targetY = 820; }
+            if (npc.id === 'teacher') { npc.targetX = 930; npc.targetY = 520; }
+            if (npc.id === 'bandu') { npc.targetX = 450; npc.targetY = 410; }
+        }
+    });
+}
+
+function processNPCAI() {
+    gameState.npcs.forEach(npc => {
+        const dx = npc.targetX - npc.x;
+        const dy = npc.targetY - npc.y;
+        const dist = Math.hypot(dx, dy);
+        
+        if (dist > 4) {
+            npc.x += (dx / dist) * 2;
+            npc.y += (dy / dist) * 2;
+        }
+    });
+}
+
+function update() {
+    const player = gameState.player;
+    let dx = 0;
+    let dy = 0;
+    
+    // Directional keyboard processing
+    if (keys['w'] || keys['arrowup']) dy = -player.speed;
+    if (keys['s'] || keys['arrowdown']) dy = player.speed;
+    if (keys['a'] || keys['arrowleft']) dx = -player.speed;
+    if (keys['d'] || keys['arrowright']) dx = player.speed;
+    
+    if (dx !== 0 || dy !== 0) {
+        player.x = Math.max(player.size, Math.min(canvas.width - player.size, player.x + dx));
+        player.y = Math.max(player.size, Math.min(canvas.height - player.size, player.y + dy));
+        player.targetX = player.x;
+        player.targetY = player.y;
+    } else {
+        // Handle pathfinding mouse coordinate movement smoothly
+        const tDx = player.targetX - player.x;
+        const tDy = player.targetY - player.y;
+        const tDist = Math.hypot(tDx, tDy);
+        if (tDist > 4) {
+            player.x += (tDx / tDist) * player.speed;
+            player.y += (tDy / tDist) * player.speed;
+        }
+    }
+    
+    // Handle NPC path interpolation
+    processNPCAI();
+    
+    // Check zones proximity
+    checkZonesActivity();
+}
+
+function render() {
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw Environment, roads & landmarks
+    drawMap();
+    
+    // Draw Crop plots
+    renderCrops();
+    
+    // Draw Interactive highlights for active zones
+    gameState.zones.forEach(zone => {
+        ctx.strokeStyle = 'rgba(234, 179, 8, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(zone.x, zone.y, zone.radius, 0, Math.PI * 2);
+        ctx.stroke();
+    });
+    
+    // Render NPCs
+    gameState.npcs.forEach(npc => {
+        if (npc.x < 0) return; // Sleeping offscreen
+        
+        ctx.fillStyle = '#065f46';
+        ctx.beginPath();
+        ctx.arc(npc.x, npc.y, 14, 0, Math.PI*2);
+        ctx.fill();
+        
+        // Face design & turban detail
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.arc(npc.x, npc.y - 12, 10, 0, Math.PI*2);
+        ctx.fill();
+        
+        // Print character avatar emojis
+        ctx.font = '14px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(npc.avatar, npc.x, npc.y - 3);
+        
+        // NPC names & roles display
+        ctx.font = '10px Arial';
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(npc.name, npc.x, npc.y - 28);
+    });
+    
+    // Draw Player Hero Character
+    const p = gameState.player;
+    ctx.shadowColor = 'rgba(249, 115, 22, 0.4)';
+    ctx.shadowBlur = 10;
+    
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fill();
+    
+    // Traditional Indian White Gandhi cap / white dhotis style headwear
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y - 12, 8, 4, 0, 0, Math.PI*2);
+    ctx.fill();
+    
+    ctx.shadowBlur = 0; // Reset shadows
+    
+    // Draw interactive floating exclamation marks if player is near crop fields/NPCs
+    ctx.font = '12px Courier';
+    ctx.fillStyle = '#eab308';
+    ctx.fillText("🧑🏽 (Me)", p.x, p.y - 24);
+}
+
+function gameLoop() {
+    update();
+    render();
+    requestAnimationFrame(gameLoop);
+}
+
+// Start Game Loop on Window Load
+window.onload = function() {
+    updateUIElements();
+    updateNpcPositions();
+    gameLoop();
+};
+
+function checkZonesActivity() {
+    const p = gameState.player;
+    let closestZone = "Open Meadows";
+    
+    gameState.zones.forEach(zone => {
+        const dist = Math.hypot(p.x - zone.x, p.y - zone.y);
+        if (dist < zone.radius) {
+            closestZone = zone.name;
+        }
+    });
+    
+    if (closestZone !== gameState.currentZoneName) {
+        gameState.currentZoneName = closestZone;
+        document.getElementById('game-location-indicator').innerText = `Exploring: ${closestZone}`;
+        handleNewZoneArrival(closestZone);
+    }
+    
+    // Proximity trigger to chat with NPCs
+    gameState.npcs.forEach(npc => {
+        if (npc.x < 0) return;
+        const dist = Math.hypot(p.x - npc.x, p.y - npc.y);
+        if (dist < 40) {
+            showNPCQuestDialogue(npc);
+        }
+    });
+}
+
+function handleNewZoneArrival(zoneName) {
+    if (zoneName === "Krishna River Fishing") {
+        addLog("🌊 Stood near river waters. Ready to cast line!");
+        triggerZoneInteractions('fishing');
+    } else if (zoneName === "Sugarcane Crop Fields") {
+        addLog("🌾 Sugarcane harvesting fields. Perfect time for work!");
+        triggerZoneInteractions('sugarcane_field');
+    } else if (zoneName === "My Soil Farm Plot") {
+        addLog("🚜 Walked into your fertile soil farm. Sow seeds!");
+        triggerZoneInteractions('farm_plot');
+    }
+}
+
+function triggerZoneInteractions(type) {
+    const box = document.getElementById('dialogue-box');
+    const speaker = document.getElementById('dialogue-speaker');
+    const text = document.getElementById('dialogue-text');
+    const actions = document.getElementById('dialogue-actions');
+    const avatar = document.getElementById('dialogue-avatar');
+    
+    box.style.opacity = '1';
+    box.style.pointerEvents = 'auto';
+    box.style.transform = 'translateY(0)';
+    
+    if (type === 'fishing') {
+        avatar.innerText = '🎣';
+        speaker.innerText = "River Fishing Activity";
+        text.innerText = "Would you like to start a fishing mini-game? Earn fresh fish to sell or deliver to villagers. Costs 10 Energy.";
+        actions.innerHTML = `
+            <button onclick="startFishingMiniGame()" class="bg-sky-600 hover:bg-sky-700 px-3 py-1.5 rounded text-xs font-bold text-white transition">Cast Rod</button>
+            <button onclick="closeDialogue()" class="bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded text-xs font-bold transition">Maybe Later</button>
+        `;
+    } else if (type === 'sugarcane_field') {
+        avatar.innerText = '🌾';
+        speaker.innerText = "Sugarcane Harvest Season";
+        text.innerText = "Work in the sugarcane fields using traditional hand-harvesting tools. Succeeding in the timing game yields Sugarcane crop bundles! Costs 12 Energy.";
+        actions.innerHTML = `
+            <button onclick="openSugarcaneCuttingGame()" class="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded text-xs font-bold text-white transition">Start Harvesting</button>
+            <button onclick="closeDialogue()" class="bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded text-xs font-bold transition">Cancel</button>
+        `;
+    } else if (type === 'farm_plot') {
+        avatar.innerText = '🚜';
+        speaker.innerText = "Your Personal Plot";
+        text.innerText = "Check your soil slots to plow soil, plant your crop seeds or water them.";
+        actions.innerHTML = `
+            <button onclick="focusFarmConsole()" class="bg-amber-600 hover:bg-amber-700 px-3 py-1.5 rounded text-xs font-bold text-white transition">Manage Farm</button>
+            <button onclick="closeDialogue()" class="bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded text-xs font-bold transition">Back</button>
+        `;
+    }
+}
+
+function showNPCQuestDialogue(npc) {
+    const box = document.getElementById('dialogue-box');
+    const speaker = document.getElementById('dialogue-speaker');
+    const text = document.getElementById('dialogue-text');
+    const actions = document.getElementById('dialogue-actions');
+    const avatar = document.getElementById('dialogue-avatar');
+    
+    box.style.opacity = '1';
+    box.style.pointerEvents = 'auto';
+    box.style.transform = 'translateY(0)';
+    
+    avatar.innerText = npc.avatar;
+    speaker.innerText = `${npc.name} (${npc.role})`;
+    
+    const config = dialogMap[npc.id];
+    text.innerText = config.text;
+    
+    let btnHTML = '';
+    config.actions.forEach(act => {
+        btnHTML += `<button onclick="${act.callback}" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 px-3 rounded text-xs transition">${act.label}</button>`;
+    });
+    
+    // Complete welcome quest check instantly on interaction
+    if (npc.id === 'sarpanch') {
+        const welcomeQ = gameState.activeQuests.find(q => q.id === 'sarpanch_welcome' && !q.complete);
+        if (welcomeQ) {
+            btnHTML += `<button onclick="completeQuest('sarpanch_welcome')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-1.5 px-3 rounded text-xs transition animate-pulse">Claim Quest Reward!</button>`;
+        }
+    }
+    
+    // Complete crop donation check
+    if (npc.id === 'farmer') {
+        const q = gameState.activeQuests.find(quest => quest.id === 'harvest_wheat' && quest.progress >= quest.target && !quest.complete);
+        if (q) {
+            btnHTML += `<button onclick="deliverQuestItems('harvest_wheat')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-1.5 px-3 rounded text-xs transition">Deliver 2 Wheat</button>`;
+        }
+    }
+    
+    actions.innerHTML = btnHTML;
+}
+
+function closeDialogue() {
+    const box = document.getElementById('dialogue-box');
+    box.style.opacity = '0';
+    box.style.pointerEvents = 'none';
+    box.style.transform = 'translateY(20px)';
+}
+
+function updateUIElements() {
+    // Stat Updates
+    document.getElementById('hud-cash').innerText = `₹${gameState.cash}`;
+    document.getElementById('hud-rep').innerText = `${gameState.reputation} RP`;
+    document.getElementById('hud-energy-text').innerText = `${gameState.energy}/100`;
+    document.getElementById('hud-energy-bar').style.width = `${gameState.energy}%`;
+    
+    // Quest Panel Sync
+    const qPanel = document.getElementById('active-quests');
+    qPanel.innerHTML = '';
+    gameState.activeQuests.forEach(q => {
+        const isProgressQuest = q.target !== undefined;
+        const progressStr = isProgressQuest ? ` (${q.progress}/${q.target})` : '';
+        qPanel.innerHTML += `
+            <div class="bg-zinc-950 p-2.5 rounded-xl border border-zinc-800 ${q.complete ? 'border-green-500/40 opacity-60' : ''}">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-xs ${q.complete ? 'line-through text-zinc-500' : 'text-zinc-200'}">${q.title}${progressStr}</span>
+                    <span class="text-[10px] text-zinc-400 font-mono font-bold">${q.complete ? '✅ Done' : '₹' + q.reward}</span>
+                </div>
+                <p class="text-[10px] text-zinc-500 mt-0.5">${q.description}</p>
+            </div>
+        `;
+    });
+    
+    // Inventory List Population
+    const invGrid = document.getElementById('inventory-grid');
+    invGrid.innerHTML = '';
+    let currentSlots = 0;
+    
+    Object.keys(gameState.inventory).forEach(key => {
+        const qty = gameState.inventory[key];
+        currentSlots += qty;
+        if (qty > 0) {
+            let label = key.replace('_seed', ' Seed').toUpperCase();
+            let emoji = '📦';
+            if (key.includes('seed')) emoji = '🌱';
+            if (key === 'tea') emoji = '☕';
+            if (key === 'vada_pav') emoji = '🍔';
+            if (key === 'sugarcane') emoji = '🌾';
+            if (key === 'wheat') emoji = '🌾';
+            if (key === 'onion') emoji = '🧅';
+            if (key === 'fish') emoji = '🐟';
+            
+            invGrid.innerHTML += `
+                <div class="bg-zinc-950 p-1.5 rounded-xl border border-zinc-800 flex flex-col items-center justify-center text-center">
+                    <span class="text-lg">${emoji}</span>
+                    <p class="text-[9px] font-bold text-zinc-400 truncate w-full">${label}</p>
+                    <span class="text-[9px] bg-zinc-800 px-1 py-0.5 rounded text-zinc-300 font-bold mt-1">x${qty}</span>
+                </div>
+            `;
+        }
+    });
+    gameState.inventorySlotsUsed = currentSlots;
+    document.getElementById('inv-weight').innerText = `${currentSlots} / ${gameState.inventoryMax} slots`;
+    
+    // Farm Patches Sync
+    const farmGrid = document.getElementById('farm-grid-slots');
+    farmGrid.innerHTML = '';
+    gameState.farmTiles.forEach((tile, idx) => {
+        let label = "Unploughed";
+        let colorClass = "border-amber-900/40 text-amber-900";
+        let statusEmoji = "🪵";
+        
+        if (tile.status === 'ploughed') {
+            label = "Plowed Soil";
+            colorClass = "border-amber-700 text-amber-700 bg-amber-950/25";
+            statusEmoji = "🪱";
+        } else if (tile.status === 'seeded') {
+            label = `${tile.seed.toUpperCase()} (${tile.growth}%)`;
+            colorClass = "border-yellow-600 text-yellow-600 bg-yellow-950/20";
+            statusEmoji = "🌱";
+        } else if (tile.status === 'mature') {
+            label = `READY: ${tile.seed.toUpperCase()}`;
+            colorClass = "border-emerald-500 text-emerald-400 bg-emerald-950/25 animate-pulse";
+            statusEmoji = "🌾";
+        }
+        
+        farmGrid.innerHTML += `
+            <button onclick="handleSoilClick(${idx})" class="p-2 border rounded-xl flex flex-col items-center justify-center text-center transition hover:scale-[1.03] ${colorClass}">
+                <span class="text-base">${statusEmoji}</span>
+                <span class="text-[9px] font-bold mt-1 line-clamp-1">${label}</span>
+            </button>
+        `;
+    });
+}
+
+function focusFarmConsole() {
+    closeDialogue();
+    addLog("🚜 Focused on farm tiles console. Plant crop seeds directly below!");
+}
+
+function triggerSleep() {
+    if (gameState.energy >= 100) {
+        showToast("🔋 You are fully rested!");
+        return;
+    }
+    
+    // Advances time directly to 5 AM Sunrise
+    gameState.time.hour = 5;
+    gameState.time.minute = 0;
+    gameState.energy = 100;
+    
+    // Regenerate well
+    addLog("🛌 Slept comfortably. Fully restored to 100 Energy!");
+    playRewardTone();
+    updateUIElements();
+}
+
+function useItem(item) {
+    if (gameState.inventory[item] > 0) {
+        if (item === 'tea') {
+            gameState.inventory[item]--;
+            gameState.energy = Math.min(100, gameState.energy + 25);
+            addLog("☕ Drank cutting chai! Restored 25 energy.");
+        }
+        updateUIElements();
+    } else {
+        showToast("🎒 You don't have this item. Buy from Bandu's Stall.");
+    }
+}
+
+// --- QUEST DELIVERY LOGIC ---
+function completeQuest(questId) {
+    const q = gameState.activeQuests.find(quest => quest.id === questId);
+    if (q && !q.complete) {
+        q.complete = true;
+        gameState.cash += q.reward;
+        gameState.reputation += q.repReward;
+        playRewardTone();
+        addLog(`🎉 Completed Quest: "${q.title}"! Received ₹${q.reward} & +${q.repReward} Reputation.`);
+        updateUIElements();
+        closeDialogue();
+    }
+}
+
+function deliverQuestItems(questId) {
+    if (questId === 'harvest_wheat') {
+        if (gameState.inventory['wheat'] >= 2) {
+            gameState.inventory['wheat'] -= 2;
+            completeQuest('harvest_wheat');
+        } else {
+            showToast("🎒 You need 2 Wheat bundles in your inventory.");
+        }
+    }
+}
+
+// Modal utilities
+function openModal(id) {
+    playClick();
+    document.getElementById(id).classList.remove('hidden');
+    if (id === 'market-modal') {
+        syncMarketTradeData();
+    }
+}
+
+function closeModal(id) {
+    playClick();
+    document.getElementById(id).classList.add('hidden');
+}
+
+function syncMarketTradeData() {
+    const sellGrid = document.getElementById('market-sell-grid');
+    sellGrid.innerHTML = '';
+    
+    const crops = [
+        { key: 'sugarcane', val: 60 },
+        { key: 'wheat', val: 30 },
+        { key: 'onion', val: 15 },
+        { key: 'fish', val: 25 }
+    ];
+    
+    crops.forEach(crop => {
+        const qty = gameState.inventory[crop.key] || 0;
+        sellGrid.innerHTML += `
+            <div class="bg-zinc-950 border border-zinc-800 p-2.5 rounded-xl flex justify-between items-center">
+                <div class="text-left">
+                    <p class="text-xs font-bold text-zinc-300 capitalize">${crop.key}</p>
+                    <p class="text-[10px] text-zinc-500">Value: ₹${crop.val}</p>
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                    <span class="text-[10px] bg-zinc-900 px-1.5 py-0.5 rounded text-zinc-400">Own: ${qty}</span>
+                    <button onclick="sellCropItem('${crop.key}', ${crop.val})" class="bg-emerald-600 hover:bg-emerald-700 px-2 py-0.5 rounded text-[10px] text-white font-bold transition">Sell 1</button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function buySeed(type, cost) {
+    if (gameState.cash >= cost) {
+        gameState.cash -= cost;
+        gameState.inventory[type]++;
+        playRewardTone();
+        addLog(`💰 Bought 1 ${type.replace('_seed','').toUpperCase()} seed.`);
+        updateUIElements();
+        syncMarketTradeData();
+    } else {
+        showToast("❌ Insufficient cash!");
+    }
+}
+
+function sellCropItem(type, value) {
+    if (gameState.inventory[type] > 0) {
+        gameState.inventory[type]--;
+        gameState.cash += value;
+        playRewardTone();
+        addLog(`💰 Sold 1 bundle of ${type} for ₹${value}!`);
+        updateUIElements();
+        syncMarketTradeData();
+    } else {
+        showToast("🎒 You don't have any left to sell!");
+    }
+}
+
+function buySnack(item, cost, energyAmount) {
+    if (gameState.cash >= cost) {
+        gameState.cash -= cost;
+        gameState.energy = Math.min(100, gameState.energy + energyAmount);
+        playRewardTone();
+        addLog(`🍔 Consumed hot snack from Bandu's tea stall! Restored ${energyAmount} Energy.`);
+        updateUIElements();
+        closeModal('teastall-modal');
+    } else {
+        showToast("❌ Not enough cash for tea & snacks!");
+    }
+}
+
+// Trigger wrappers for modal opening
+function openQuestBoard() {
+    closeDialogue();
+    showToast("📜 Panchayat Quest Bulletin updated on Left panel!");
+}
+
+function openMarket() {
+    closeDialogue();
+    openModal('market-modal');
+}
+
+function openTeaStall() {
+    closeDialogue();
+    openModal('teastall-modal');
+}
+
+function openSchoolQuiz() {
+    closeDialogue();
+    openModal('school-modal');
+}
+
+function openMiniMapModal() {
+    openModal('minimap-modal');
+}
+
+const schoolQuizData = [
+    { q: "What is the capital city of Maharashtra state?", a: ["Mumbai", "Satara", "Pune", "Nashik"], correct: 0 },
+    { q: "Which mountain range runs along the western coastline of Maharashtra?", a: ["Himalayas", "Aravallis", "Sahyadri (Western Ghats)", "Vindhyas"], correct: 2 },
+    { q: "Which iconic historical Maratha emperor built major hill forts like Rajgad & Raigad?", a: ["Prithviraj Chauhan", "Chhatrapati Shivaji Maharaj", "Maharana Pratap", "Baji Rao I"], correct: 1 },
+    { q: "What traditional dance / theatrical performance form is famous in rural Maharashtra?", a: ["Kathakali", "Bhangra", "Lavani", "Ghoomar"], correct: 2 },
+    { q: "Which major commercial cash crop is widely harvested in Maharashtra?", a: ["Sugarcane", "Wheat", "Jute", "Apple"], correct: 0 }
+];
+let currentQuestionIndex = 0;
+
+function startCultureQuiz() {
+    if (gameState.energy < 10) {
+        showToast("⚠️ Out of energy to study!");
+        return;
+    }
+    gameState.energy -= 10;
+    updateUIElements();
+    
+    document.getElementById('quiz-intro-box').classList.add('hidden');
+    document.getElementById('quiz-question-box').classList.remove('hidden');
+    currentQuestionIndex = 0;
+    loadQuizQuestion();
+}
+
+function loadQuizQuestion() {
+    const data = schoolQuizData[currentQuestionIndex];
+    document.getElementById('quiz-question').innerText = data.q;
+    
+    const opts = document.getElementById('quiz-options');
+    opts.innerHTML = '';
+    data.a.forEach((option, idx) => {
+        opts.innerHTML += `
+            <button onclick="submitQuizAnswer(${idx})" class="w-full bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-2.5 rounded-xl text-left text-xs transition font-semibold text-zinc-200">
+                ${idx + 1}. ${option}
+            </button>
+        `;
+    });
+}
+
+function submitQuizAnswer(index) {
+    const data = schoolQuizData[currentQuestionIndex];
+    if (index === data.correct) {
+        gameState.cash += 15;
+        gameState.reputation += 10;
+        playRewardTone();
+        addLog("🏫 Answered correctly! Earned ₹15 and 10 Reputation points.");
+        showToast("✅ Correct Answer! Excellent student.");
+    } else {
+        showToast("❌ Incorrect. Try again next time!");
+    }
+    
+    currentQuestionIndex++;
+    if (currentQuestionIndex < schoolQuizData.length) {
+        loadQuizQuestion();
+    } else {
+        // Class finish
+        document.getElementById('quiz-intro-box').classList.remove('hidden');
+        document.getElementById('quiz-question-box').classList.add('hidden');
+        closeModal('school-modal');
+        updateUIElements();
+    }
+}
+
+const raceCanvas = document.getElementById('racingCanvas');
+const rCtx = raceCanvas.getContext('2d');
+let raceLoopId = null;
+let activeMiniGame = null;
+
+const raceState = {
+    cartX: 1, // Lanes 0, 1, 2
+    laneWidth: 100,
+    obstacles: [],
+    hayBales: [],
+    coins: [],
+    distance: 0,
+    speed: 5,
+    coinsEarned: 0,
+    running: false
+};
+
+function setupRacingControls() {
+    // Canvas dimensions setup
+    raceCanvas.width = 300;
+    raceCanvas.height = 350;
+    
+    // Key listeners for race
+    window.addEventListener('keydown', e => {
+        if (!raceState.running) return;
+        if (e.key === 'a' || e.key === 'ArrowLeft') {
+            moveRaceLane(-1);
+        }
+        if (e.key === 'd' || e.key === 'ArrowRight') {
+            moveRaceLane(1);
+        }
+    });
+
+    // Touch controls
+    document.getElementById('race-btn-left').onclick = () => moveRaceLane(-1);
+    document.getElementById('race-btn-right').onclick = () => moveRaceLane(1);
+}
+setupRacingControls();
+
+function moveRaceLane(dir) {
+    playClick();
+    raceState.cartX = Math.max(0, Math.min(2, raceState.cartX + dir));
+}
+
+function openRacingGame() {
+    closeDialogue();
+    openModal('racing-game-modal');
+    document.getElementById('racing-start-screen').classList.remove('hidden');
+}
+
+function closeRacingGame() {
+    raceState.running = false;
+    cancelAnimationFrame(raceLoopId);
+    closeModal('racing-game-modal');
+}
+
+function startRacingGame() {
+    if (gameState.energy < 15) {
+        showToast("⚠️ Out of energy!");
+        return;
+    }
+    gameState.energy -= 15;
+    updateUIElements();
+
+    document.getElementById('racing-start-screen').classList.add('hidden');
+    document.getElementById('racing-score-hud').classList.remove('hidden');
+    
+    // Reset states
+    raceState.cartX = 1;
+    raceState.obstacles = [];
+    raceState.hayBales = [];
+    raceState.coins = [];
+    raceState.distance = 0;
+    raceState.speed = 4;
+    raceState.coinsEarned = 0;
+    raceState.running = true;
+    
+    runRacingGame();
+}
+
+function runRacingGame() {
+    if (!raceState.running) return;
+    
+    // Process game logic
+    raceState.distance += 1;
+    document.getElementById('race-dist').innerText = raceState.distance;
+    document.getElementById('race-coins').innerText = raceState.coinsEarned;
+    
+    // Check win condition
+    if (raceState.distance >= 500) {
+        raceState.running = false;
+        gameState.cash += 50;
+        gameState.reputation += 15;
+        playRewardTone();
+        addLog("🏆 Won the Sajjangad Bullock Cart race! Earned ₹50 & 15 Reputation.");
+        showToast("🏆 Finish Line! You won!");
+        closeRacingGame();
+        return;
+    }
+    
+    // Spawn objects randomly
+    if (Math.random() < 0.02) {
+        raceState.obstacles.push({ x: Math.floor(Math.random() * 3), y: -20 });
+    }
+    if (Math.random() < 0.015) {
+        raceState.coins.push({ x: Math.floor(Math.random() * 3), y: -20 });
+    }
+    
+    // Draw Dirt Road
+    rCtx.fillStyle = '#b45309'; // Red brick dirt color
+    rCtx.fillRect(0, 0, raceCanvas.width, raceCanvas.height);
+    
+    // Lane markings
+    rCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    rCtx.lineWidth = 3;
+    rCtx.setLineDash([10, 15]);
+    for (let i = 1; i < 3; i++) {
+        rCtx.beginPath();
+        rCtx.moveTo(i * raceState.laneWidth, 0);
+        rCtx.lineTo(i * raceState.laneWidth, raceCanvas.height);
+        rCtx.stroke();
+    }
+    rCtx.setLineDash([]); // Reset
+    
+    // Update & draw Obstacles (rocks/stumps)
+    rCtx.fillStyle = '#4b5563';
+    raceState.obstacles.forEach((obs, index) => {
+        obs.y += raceState.speed;
+        rCtx.beginPath();
+        rCtx.arc(obs.x * raceState.laneWidth + 50, obs.y, 14, 0, Math.PI * 2);
+        rCtx.fill();
+        
+        // Rock inner detail
+        rCtx.fillStyle = '#374151';
+        rCtx.fillRect(obs.x * raceState.laneWidth + 40, obs.y - 5, 10, 10);
+        rCtx.fillStyle = '#4b5563';
+        
+        // Collision
+        if (obs.y > 300 && obs.y < 340 && obs.x === raceState.cartX) {
+            // Hit! Loose distance/slow down
+            raceState.distance = Math.max(0, raceState.distance - 50);
+            playBeep(120, 'sawtooth', 0.25);
+            showToast("💥 Hit a rock!");
+            raceState.obstacles.splice(index, 1);
+        }
+    });
+    
+    // Update & draw Coins
+    rCtx.fillStyle = '#fbbf24';
+    raceState.coins.forEach((c, index) => {
+        c.y += raceState.speed;
+        rCtx.beginPath();
+        rCtx.arc(c.x * raceState.laneWidth + 50, c.y, 8, 0, Math.PI * 2);
+        rCtx.fill();
+        
+        // Sparkle
+        rCtx.fillStyle = '#ffffff';
+        rCtx.fillText("₹", c.x * raceState.laneWidth + 47, c.y + 3);
+        rCtx.fillStyle = '#fbbf24';
+        
+        if (c.y > 300 && c.y < 340 && c.x === raceState.cartX) {
+            raceState.coinsEarned += 5;
+            gameState.cash += 5;
+            playBeep(880, 'sine', 0.1);
+            raceState.coins.splice(index, 1);
+            updateUIElements();
+        }
+    });
+    
+    // Filter offscreen elements
+    raceState.obstacles = raceState.obstacles.filter(o => o.y < raceCanvas.height + 20);
+    raceState.coins = raceState.coins.filter(c => c.y < raceCanvas.height + 20);
+    
+    // Draw Player's Bullock Cart
+    rCtx.fillStyle = '#78350f'; // Wooden cart
+    const cartXPos = raceState.cartX * raceState.laneWidth + 30;
+    rCtx.fillRect(cartXPos, 290, 40, 40);
+    
+    // Cart wheels
+    rCtx.fillStyle = '#0f172a';
+    rCtx.fillRect(cartXPos - 5, 300, 5, 20);
+    rCtx.fillRect(cartXPos + 40, 300, 5, 20);
+    
+    // Bulls programmatically
+    rCtx.fillStyle = '#f8fafc'; // White beautiful bulls
+    rCtx.fillRect(cartXPos + 5, 260, 12, 25);
+    rCtx.fillRect(cartXPos + 23, 260, 12, 25);
+    rCtx.fillStyle = '#78350f'; // Cart shaft yoke link
+    rCtx.fillRect(cartXPos + 17, 275, 6, 20);
+    
+    raceLoopId = requestAnimationFrame(runRacingGame);
+}
+
+const harvestCutterState = {
+    needleX: 10,
+    direction: 1,
+    speed: 4,
+    targetMin: 40,
+    targetMax: 60,
+    cutsLeft: 10,
+    cutsSuccessful: 0,
+    active: false
+};
+let harvestInterval = null;
+
+function openSugarcaneCuttingGame() {
+    closeDialogue();
+    if (gameState.energy < 12) {
+        showToast("⚠️ Out of energy to cut sugarcane!");
+        return;
+    }
+    gameState.energy -= 12;
+    updateUIElements();
+    
+    openModal('cutting-game-modal');
+    harvestCutterState.cutsLeft = 10;
+    harvestCutterState.cutsSuccessful = 0;
+    harvestCutterState.speed = 3;
+    harvestCutterState.active = true;
+    
+    document.getElementById('cuts-remaining').innerText = 10;
+    document.getElementById('cuts-successful').innerText = 0;
+    document.getElementById('cutting-feedback').innerText = "Wait for green target... Click Swing!";
+    
+    startCutterLoop();
+}
+
+function startCutterLoop() {
+    if (harvestInterval) clearInterval(harvestInterval);
+    
+    harvestInterval = setInterval(() => {
+        if (!harvestCutterState.active) return;
+        
+        harvestCutterState.needleX += harvestCutterState.speed * harvestCutterState.direction;
+        if (harvestCutterState.needleX >= 95 || harvestCutterState.needleX <= 5) {
+            harvestCutterState.direction *= -1;
+        }
+        
+        document.getElementById('cutting-needle').style.left = `${harvestCutterState.needleX}%`;
+    }, 15);
+}
+
+function handleSickleSwing() {
+    if (!harvestCutterState.active) return;
+    
+    harvestCutterState.cutsLeft--;
+    document.getElementById('cuts-remaining').innerText = harvestCutterState.cutsLeft;
+    
+    // Check if needle is within target zone (40% to 60%)
+    if (harvestCutterState.needleX >= harvestCutterState.targetMin && harvestCutterState.needleX <= harvestCutterState.targetMax) {
+        harvestCutterState.cutsSuccessful++;
+        document.getElementById('cuts-successful').innerText = harvestCutterState.cutsSuccessful;
+        document.getElementById('cutting-feedback').innerText = "⭐ Perfect Cut! Keep going.";
+        document.getElementById('cutting-feedback').className = "text-center font-bold text-xs mt-3 text-emerald-400";
+        playBeep(600, 'sine', 0.1);
+    } else {
+        document.getElementById('cutting-feedback').innerText = "❌ Missed! Bad swing angle.";
+        document.getElementById('cutting-feedback').className = "text-center font-bold text-xs mt-3 text-red-400";
+        playBeep(180, 'triangle', 0.15);
+    }
+    
+    // Accelerate needle speed dynamically for added challenge
+    harvestCutterState.speed += 0.5;
+    
+    if (harvestCutterState.cutsLeft <= 0) {
+        harvestCutterState.active = false;
+        clearInterval(harvestInterval);
+        
+        // Payout evaluation
+        const sugarCanesEarned = Math.floor(harvestCutterState.cutsSuccessful / 2);
+        gameState.inventory['sugarcane'] += sugarCanesEarned;
+        gameState.reputation += harvestCutterState.cutsSuccessful * 2;
+        
+        playRewardTone();
+        addLog(`🌾 Harvested ${sugarCanesEarned} sugarcane bundles! Earned ${harvestCutterState.cutsSuccessful * 2} Reputation.`);
+        showToast(`📊 Completed! Earned ${sugarCanesEarned} crops.`);
+        closeModal('cutting-game-modal');
+        updateUIElements();
+    }
+}
+
+const fishingState = {
+    fishY: 50, // Floating fish position (0 to 100)
+    targetY: 40, // Target green gauge tracker
+    targetSize: 20,
+    progress: 0, // Catch completion percentage
+    reelHeld: false,
+    active: false,
+    timer: null
+};
+
+function startFishingMiniGame() {
+    closeDialogue();
+    if (gameState.energy < 10) {
+        showToast("⚠️ Out of energy!");
+        return;
+    }
+    gameState.energy -= 10;
+    updateUIElements();
+    
+    openModal('fishing-game-modal');
+    fishingState.fishY = 50;
+    fishingState.targetY = 40;
+    fishingState.progress = 0;
+    fishingState.reelHeld = false;
+    fishingState.active = true;
+    
+    if (fishingState.timer) clearInterval(fishingState.timer);
+    
+    fishingState.timer = setInterval(() => {
+        if (!fishingState.active) return;
+        
+        // Target floats up and down procedurally
+        fishingState.targetY += Math.sin(Date.now() * 0.003) * 2;
+        fishingState.targetY = Math.max(10, Math.min(70, fishingState.targetY));
+        document.getElementById('fishing-target-slider').style.bottom = `${fishingState.targetY}%`;
+        
+        // Fish falls down with gravity or swims up when reel is held down
+        if (fishingState.reelHeld) {
+            fishingState.fishY += 2.2;
+        } else {
+            fishingState.fishY -= 1.6;
+        }
+        fishingState.fishY = Math.max(5, Math.min(95, fishingState.fishY));
+        document.getElementById('fishing-fish-indicator').style.bottom = `${fishingState.fishY}%`;
+        
+        // Evaluate if Fish lies inside the tracker bounds
+        const lowerBound = fishingState.targetY;
+        const upperBound = fishingState.targetY + fishingState.targetSize;
+        if (fishingState.fishY >= lowerBound && fishingState.fishY <= upperBound) {
+            fishingState.progress += 0.8; // Fast progress increase
+        } else {
+            fishingState.progress = Math.max(0, fishingState.progress - 0.4); // Decay
+        }
+        
+        document.getElementById('fish-progress-bar').style.width = `${fishingState.progress}%`;
+        document.getElementById('fish-progress-text').innerText = `${Math.floor(fishingState.progress)}%`;
+        
+        if (fishingState.progress >= 100) {
+            fishingState.active = false;
+            clearInterval(fishingState.timer);
+            
+            // Successfully caught fish
+            gameState.inventory['fish']++;
+            playRewardTone();
+            addLog("🎣 Success! Caught a delicious Krishna River Fish. Trade it at the market!");
+            showToast("🐟 Caught fresh Fish!");
+            closeModal('fishing-game-modal');
+            updateUIElements();
+        }
+    }, 40);
+}
+
+function holdReel(bool) {
+    fishingState.reelHeld = bool;
+}
+
+// --- CORE UTILITY HELPER TOASTS & LOGS ---
+function addLog(msg) {
+    const feed = document.getElementById('activity-log');
+    const d = new Date();
+    feed.innerHTML = `<div>📰 ${msg}</div>` + feed.innerHTML;
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast-notification');
+    document.getElementById('toast-message').innerText = msg;
+    
+    toast.style.transform = "translateX(0)";
+    toast.style.opacity = "1";
+    
+    setTimeout(() => {
+        toast.style.transform = "translateX(320px)";
+        toast.style.opacity = "0";
+    }, 2800);
+}
+</script>
+</body>
+</html>
